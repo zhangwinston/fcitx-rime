@@ -21,6 +21,12 @@
 
 #include <functional>
 #include <rime_levers_api.h>
+
+// 强行解除 Rime 接口带来的 Bool 宏污染，防止破坏后续 Qt 的 QVariant 编译
+#ifdef Bool
+#undef Bool
+#endif
+
 #include <string>
 #include <vector>
 

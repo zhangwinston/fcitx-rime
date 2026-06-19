@@ -270,20 +270,36 @@ std::vector<Keybinding> RimeConfigParser::getKeybindings() {
 void RimeConfigParser::listForeach(
     RimeConfig *config, const char *key,
     std::function<bool(RimeConfig *, const char *)> callback) {
-    size_t size = RimeConfigListSize(config, key);
-    if (!size) {
-        return;
-    }
+    // size_t size = RimeConfigListSize(config, key);
+    // if (!size) {
+    //     return;
+    // }
 
-    RimeConfigIterator iterator;
-    RimeConfigBeginList(&iterator, config, key);
-    for (auto i = 0; i < size; i++) {
-        RimeConfigNext(&iterator);
-        if (!callback(config, iterator.path)) {
+    // RimeConfigIterator iterator;
+    // RimeConfigBeginList(&iterator, config, key);
+    // for (auto i = 0; i < size; i++) {
+    //     RimeConfigNext(&iterator);
+    //     if (!callback(config, iterator.path)) {
+    //         break;
+    //     }
+    // }
+    // RimeConfigEnd(&iterator);
+    RimeApi* rime = rime_get_api();
+    if (!rime) return;
+
+    // 1. 获取新版 API 下的配置项大小数
+    int size = rime->config_list_size(config, key);
+    if (size <= 0) return;
+
+    // 2. 新版不再需要旧迭代器结构体，直接通过 [0], [1], [2] 拼接路径访问
+    for (int i = 0; i < size; ++i) {
+        std::string subkey = std::string(key) + "/[" + std::to_string(i) + "]";
+        
+        // 这里的 callback 格式保持不变，继续把路径投递回去
+        if (!callback(config, subkey.c_str())) {
             break;
         }
     }
-    RimeConfigEnd(&iterator);
 }
 
 bool RimeConfigParser::sync() {

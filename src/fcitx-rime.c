@@ -368,7 +368,19 @@ INPUT_RETURN_VALUE FcitxRimeGetCandWord(void* arg, FcitxCandidateWord* candWord)
 
 boolean FcitxRimePaging(void* arg, boolean prev) {
     FcitxRime *rime = (FcitxRime *)arg;
-    boolean result = RimeProcessKey(rime->session_id, prev ? FcitxKey_Page_Up : FcitxKey_Page_Down, 0);
+    //boolean result = RimeProcessKey(rime->session_id, prev ? FcitxKey_Page_Up : FcitxKey_Page_Down, 0);
+    //if (result) {
+    // 将全局 C 函数替换为现代结构体内的函数指针调用
+    boolean result = false;
+    if (rime) {
+        // 🌟 1. 获取正牌的 librime 现代接口指针
+        RimeApi* rime_api = rime_get_api(); 
+        
+        // 🌟 2. 用 rime_api 指针去调用 process_key，同时注意末尾补上分号
+        if (rime_api) {
+            result = rime_api->process_key(rime->session_id, prev ? FcitxKey_Page_Up : FcitxKey_Page_Down, 0);
+        }
+    }
     if (result) {
         FcitxRimeGetCandWords(rime);
         FcitxUIUpdateInputWindow(rime->owner);
